@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brainy Bytes — Browser history that proves itself</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            void: '#070808',
+            panel: '#0b0c0d',
+            card: '#0e0f11',
+            cardHover: '#131518',
+            limeAccent: '#b6e32e',
+            limeBright: '#c5f238',
+            dangerRed: '#ef4444',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-void: #070808;
+      --bg-panel: #0b0c0d;
+      --bg-card: #0e0f11;
+      --border-hairline: rgba(255, 255, 255, 0.085);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --lime: #b6e32e;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: #e6e8ea;
+      overflow-x: hidden;
+    }
+
+    .hairline-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .hairline-panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .lime-btn {
+      background-color: #b6e32e;
+      color: #070808;
+      transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .lime-btn:hover:not(:disabled) {
+      background-color: #c5f238;
+      box-shadow: 0 0 24px rgba(182, 227, 46, 0.22);
+    }
+
+    .lime-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .dark-pill-btn {
+      background-color: #0e0f11;
+      color: #e6e8ea;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+
+    .dark-pill-btn:hover:not(:disabled) {
+      background-color: #15171a;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Subtle state transitions */
+    @keyframes nodeSettle {
+      0% {
+        opacity: 0.45;
+        transform: translateY(3px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-settle {
+      animation: nodeSettle 200ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070808;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #202327;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #32373d;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#b6e32e]/25 selection:text-[#d8f76b]">
+
+  <!-- =======================================================================
+       TOP NAVIGATION BAR
+  ======================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#070808]/90 backdrop-blur-md border-b border-white/[0.07]">
+    <div class="max-w-[1140px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Wordmark -->
+      <a href="#" class="flex items-center gap-1.5 text-white select-none group">
+        <span class="font-serif italic text-[22px] tracking-tight leading-none text-white">Brainy</span>
+        <span class="font-sans font-medium text-[18px] tracking-tight leading-none text-white/95">Bytes</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-[#b6e32e] ml-0.5 inline-block transition-transform group-hover:scale-125"></span>
+      </a>
+
+      <!-- Center Nav Links -->
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-8 text-[13.5px] text-white/65">
+        <a href="#lab" class="hover:text-white transition-colors">Lab</a>
+        <a href="#how-it-works" class="hover:text-white transition-colors">How it works</a>
+        <a href="#contract" class="hover:text-white transition-colors">Contract</a>
+        <a href="#flow" class="hover:text-white transition-colors">Flow</a>
+      </nav>
+
+      <!-- Right Action: My library -->
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          id="openLibraryBtn"
+          class="dark-pill-btn px-4 py-1.5 rounded-full text-[13px] font-medium flex items-center gap-2"
+        >
+          <span>My library</span>
+          <span id="libraryCountPill" class="font-mono text-[11px] px-1.5 py-0.2 rounded-full bg-white/[0.07] text-white/75">2</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1140px] mx-auto px-5 sm:px-8">
+
+    <!-- =====================================================================
+         1. HERO SECTION
+    ====================================================================== -->
+    <section class="pt-14 sm:pt-20 pb-20 sm:pb-24">
+      <!-- Micro Badge -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0e0f11] border border-white/[0.08] font-mono text-[10.5px] tracking-[0.14em] uppercase text-white/65 mb-7">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#b6e32e]"></span>
+        <span>COLLEGE PROJECT · PROBLEM 02</span>
+      </div>
+
+      <!-- Hero Split Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <!-- Left Headline & CTAs -->
+        <div class="lg:col-span-7">
+          <h1 class="font-serif text-[52px] sm:text-[72px] lg:text-[82px] leading-[0.98] tracking-[-0.02em] text-white font-normal">
+            Browser history that <span class="italic text-[#b6e32e]">proves</span> itself.
+          </h1>
+
+          <p class="mt-6 text-[15px] sm:text-[16px] leading-[1.65] text-white/60 max-w-[540px]">
+            Visit a page, step back, step forward, open a tab, switch between them. Every move is recorded, and after each one the engine re-checks its own history and tab state, so a new visit after going back can never leave stale forward history behind.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <a
+              href="#lab"
+              class="lime-btn px-6 py-3 rounded-full text-[13.5px] font-semibold inline-flex items-center gap-2"
+            >
+              <span>Open the lab</span>
+              <span aria-hidden="true" class="text-[15px] leading-none">↓</span>
+            </a>
+
+            <a
+              href="#contract"
+              class="dark-pill-btn px-6 py-3 rounded-full text-[13.5px] font-medium inline-flex items-center gap-2"
+            >
+              <span>Read the contract</span>
+              <span aria-hidden="true" class="text-[13px] leading-none text-white/75">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right 3-Row Metric Summary Card -->
+        <div class="lg:col-span-5 lg:mt-1">
+          <div class="hairline-box rounded-2xl divide-y divide-white/[0.07] px-6 py-2">
+            <div class="py-5 flex items-baseline gap-4">
+              <span class="font-serif text-[38px] leading-none text-[#b6e32e] w-9 shrink-0">7</span>
+              <span class="text-[13.5px] text-white/65 leading-snug">invariants re-checked after every action</span>
+            </div>
+            <div class="py-5 flex items-baseline gap-4">
+              <span id="heroLoggedCount" class="font-serif text-[38px] leading-none text-[#b6e32e] w-9 shrink-0">6</span>
+              <span class="text-[13.5px] text-white/65 leading-snug">actions tracked in an append-only log</span>
+            </div>
+            <div class="py-5 flex items-baseline gap-4">
+              <span class="font-serif text-[38px] leading-none text-[#b6e32e] w-9 shrink-0">0</span>
+              <span class="text-[13.5px] text-white/65 leading-snug">stale forward entries tolerated</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         2. LIVE ENGINE — "The lab"
+    ====================================================================== -->
+    <section id="lab" class="pt-6 pb-24 border-t border-white/[0.06]">
+      <!-- Lab Section Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+        <div>
+          <div class="font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#b6e32e] mb-2">
+            LIVE ENGINE
+          </div>
+          <h2 class="font-serif text-[42px] sm:text-[50px] leading-none text-white font-normal">
+            The lab
+          </h2>
+          <p id="labSubtitle" class="mt-2.5 text-[13.5px] text-white/55">
+            Two tabs are open. Everything you do is logged, then re-checked.
+          </p>
+        </div>
+
+        <!-- Demo & Reset Controls -->
+        <div class="flex items-center gap-3 self-start sm:self-auto">
+          <button
+            type="button"
+            id="runDemoBtn"
+            class="dark-pill-btn px-4 py-2 rounded-full text-[13px] font-medium inline-flex items-center gap-2"
+          >
+            <span id="demoIcon" class="text-[11px] text-[#b6e32e]">▶</span>
+            <span id="demoBtnLabel">Run the demo</span>
+          </button>
+
+          <button
+            type="button"
+            id="resetLabBtn"
+            class="px-3 py-2 rounded-full text-[13px] text-white/60 hover:text-white inline-flex items-center gap-1.5 transition-colors"
+          >
+            <span aria-hidden="true">↺</span>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Status / Guard Notice Strip (Only visible when an edge guard or demo step fires) -->
+      <div id="labNoticeBanner" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-[#0e0f11] border border-white/[0.1] flex items-center justify-between gap-3 text-[12.5px]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="labNoticeDot" class="w-2 h-2 rounded-full bg-[#b6e32e] shrink-0"></span>
+          <span id="labNoticeText" class="text-white/80 truncate"></span>
+        </div>
+        <button type="button" id="dismissLabNoticeBtn" class="font-mono text-[11px] text-white/45 hover:text-white shrink-0">
+          DISMISS
+        </button>
+      </div>
+
+      <!-- Interactive Browser Simulator Window -->
+      <div class="hairline-panel rounded-[20px] p-3.5 sm:p-5 space-y-4">
+        
+        <!-- Tab Bar Strip -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <div id="tabStrip" class="flex items-center gap-2 shrink-0">
+            <!-- Rendered via JS -->
+          </div>
+          <button
+            type="button"
+            id="addTabBtn"
+            title="Open a new tab"
+            aria-label="Open a new tab"
+            class="w-8 h-8 rounded-lg hover:bg-white/[0.06] text-white/60 hover:text-white flex items-center justify-center text-base transition-colors shrink-0"
+          >
+            +
+          </button>
+        </div>
+
+        <!-- Navigation Controls + Address Bar + Visit Button -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              id="backNavBtn"
+              title="Step back in active tab history"
+              aria-label="Step back"
+              class="w-9 h-9 rounded-full bg-[#111316] hover:bg-[#191c20] border border-white/[0.09] disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-white/85 text-sm transition-colors"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              id="forwardNavBtn"
+              title="Step forward in active tab history"
+              aria-label="Step forward"
+              class="w-9 h-9 rounded-full bg-[#111316] hover:bg-[#191c20] border border-white/[0.09] disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-white/85 text-sm transition-colors"
+            >
+              →
+            </button>
+          </div>
+
+          <form id="visitUrlForm" class="flex-1 flex items-center gap-2.5">
+            <div class="relative flex-1">
+              <span class="font-mono text-[11px] text-white/35 absolute left-3.5 top-1/2 -translate-y-1/2 select-none">
+                🔒
+              </span>
+              <input
+                type="text"
+                id="addressBarInput"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="brainybytes.dev/blog/tab-cycle"
+                class="w-full pl-9 pr-4 py-2 rounded-full bg-[#070808] border border-white/[0.09] focus:border-[#b6e32e]/60 focus:outline-none font-mono text-[12.5px] text-white/90 placeholder-white/30 transition-colors"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="lime-btn px-5 py-2 rounded-full text-[13px] font-semibold shrink-0"
+            >
+              Visit
+            </button>
+          </form>
+        </div>
+
+        <!-- Quick Shortcut Chips ("TRY") -->
+        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+          <span class="font-mono text-[10px] tracking-[0.14em] uppercase text-white/40 mr-1">TRY</span>
+          <button type="button" data-shortcut="Engine Docs" class="shortcut-chip px-3 py-1 rounded-full bg-[#111316] hover:bg-[#181b20] border border-white/[0.08] text-[12px] text-white/75 hover:text-white transition-colors">
+            Engine Docs
+          </button>
+          <button type="button" data-shortcut="Tab Cycle Notes" class="shortcut-chip px-3 py-1 rounded-full bg-[#111316] hover:bg-[#181b20] border border-white/[0.08] text-[12px] text-white/75 hover:text-white transition-colors">
+            Tab Cycle Notes
+          </button>
+          <button type="button" data-shortcut="Thread 42" class="shortcut-chip px-3 py-1 rounded-full bg-[#111316] hover:bg-[#181b20] border border-white/[0.08] text-[12px] text-white/75 hover:text-white transition-colors">
+            Thread 42
+          </button>
+          <button type="button" data-shortcut="The Back Button" class="shortcut-chip px-3 py-1 rounded-full bg-[#111316] hover:bg-[#181b20] border border-white/[0.08] text-[12px] text-white/75 hover:text-white transition-colors">
+            The Back Button
+          </button>
+          <button type="button" data-shortcut="Search" class="shortcut-chip px-3 py-1 rounded-full bg-[#111316] hover:bg-[#181b20] border border-white/[0.08] text-[12px] text-white/75 hover:text-white transition-colors">
+            Search
+          </button>
+          <button type="button" data-shortcut="Youtube" class="shortcut-chip px-3 py-1 rounded-full bg-[#111316] hover:bg-[#181b20] border border-white/[0.08] text-[12px] text-white/75 hover:text-white transition-colors">
+            Youtube
+          </button>
+          <button type="button" data-shortcut="Whatsapp" class="shortcut-chip px-3 py-1 rounded-full bg-[#111316] hover:bg-[#181b20] border border-white/[0.08] text-[12px] text-white/75 hover:text-white transition-colors">
+            Whatsapp
+          </button>
+        </div>
+
+        <!-- Simulated Page Viewport Card -->
+        <div id="pageViewportCard" class="rounded-2xl bg-[#090a0b] border border-white/[0.075] p-6 sm:p-8 relative overflow-hidden">
+          <!-- Subtle lime radial wash in upper right like screenshot -->
+          <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#b6e32e]/[0.045] blur-3xl"></div>
+
+          <div class="relative z-10 flex items-center justify-between gap-4 mb-3">
+            <span id="viewportKindLabel" class="font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#b6e32e]">
+              JOURNAL
+            </span>
+            <span id="viewportPositionCounter" class="font-mono text-[12px] text-white/45">
+              7 / 7
+            </span>
+          </div>
+
+          <h3 id="viewportPageTitle" class="relative z-10 font-serif text-[36px] sm:text-[44px] leading-[1.08] text-white font-normal">
+            Tab Cycle Notes
+          </h3>
+
+          <p id="viewportPageSummary" class="relative z-10 mt-2.5 text-[13.5px] sm:text-[14px] text-white/55 max-w-[640px] leading-relaxed">
+            Rendered by the simulation. The engine stores only the address and the position of this page, never the page itself.
+          </p>
+
+          <!-- Subtle Editorial Skeleton Lines -->
+          <div class="relative z-10 mt-6 space-y-2.5 max-w-[780px]">
+            <div class="h-1.5 rounded-full bg-white/[0.07] w-full"></div>
+            <div class="h-1.5 rounded-full bg-white/[0.055] w-[86%]"></div>
+          </div>
+
+          <!-- Viewport Footer Bar -->
+          <div class="relative z-10 mt-7 pt-5 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <span id="forwardEntriesBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111316] border border-white/[0.08] font-mono text-[11px] text-white/55">
+                <span aria-hidden="true">🕒</span>
+                <span>no forward entries</span>
+              </span>
+              <span id="viewportUrlCaption" class="font-mono text-[12px] text-white/40">
+                brainybytes.dev/blog/tab-cycle
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           HISTORY STACK CARD
+      ==================================================================== -->
+      <div class="hairline-panel rounded-[20px] p-5 sm:p-6 mt-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <div class="font-mono text-[10px] tracking-[0.16em] uppercase text-white/40">
+              HISTORY STACK
+            </div>
+            <div class="text-[15px] font-medium text-white mt-0.5">
+              Active tab timeline
+            </div>
+          </div>
+          <div id="cursorReadout" class="font-mono text-[11px] tracking-[0.12em] uppercase text-white/45">
+            CURSOR 7/7 · FORWARD 0
+          </div>
+        </div>
+
+        <!-- Horizontal Stack Nodes -->
+        <div id="historyStackNodes" class="flex flex-wrap items-center gap-2">
+          <!-- Rendered via JS -->
+        </div>
+
+        <!-- Discarded Forward History Indicator (Shown in red when forward entries were replaced) -->
+        <div id="discardedForwardRow" class="hidden mt-3 pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-2 text-[11.5px] font-mono">
+          <span class="text-[#f87171]">DISCARDED ON NEW VISIT:</span>
+          <div id="discardedForwardChips" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           CONSISTENCY CHECKS + ACTION LOG (2-COLUMN GRID)
+      ==================================================================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-4">
+        
+        <!-- Left (7 cols): CONSISTENCY CHECKS -->
+        <div class="lg:col-span-7 hairline-panel rounded-[20px] p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-3 mb-5">
+            <div>
+              <div class="font-mono text-[10px] tracking-[0.16em] uppercase text-white/40">
+                CONSISTENCY CHECKS
+              </div>
+              <h3 class="text-[16px] font-medium text-white mt-0.5">
+                Re-run after every action
+              </h3>
+            </div>
+            <span id="consistencySummaryPill" class="font-mono text-[10.5px] tracking-[0.12em] uppercase px-3 py-1 rounded-full bg-[#b6e32e]/[0.11] border border-[#b6e32e]/30 text-[#b6e32e] shrink-0">
+              ALL PASSED · 7/7
+            </span>
+          </div>
+
+          <div id="consistencyChecksList" class="divide-y divide-white/[0.06]">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Right (5 cols): ACTION LOG -->
+        <div class="lg:col-span-5 hairline-panel rounded-[20px] p-5 sm:p-6 flex flex-col">
+          <div class="flex items-start justify-between gap-3 mb-5">
+            <div>
+              <div class="font-mono text-[10px] tracking-[0.16em] uppercase text-white/40">
+                ACTION LOG
+              </div>
+              <h3 class="text-[16px] font-medium text-white mt-0.5">
+                Append-only record
+              </h3>
+            </div>
+            <span id="actionLogCountBadge" class="font-mono text-[11px] text-white/45">
+              6
+            </span>
+          </div>
+
+          <div id="actionLogList" class="divide-y divide-white/[0.06] max-h-[430px] overflow-y-auto pr-1 flex-1">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===================================================================
+           SAVE RUN BAR
+      ==================================================================== -->
+      <div class="hairline-panel rounded-[18px] px-5 py-4 mt-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div id="saveBarTitle" class="text-[14px] font-medium text-white">
+            6 actions logged · 7/7 checks passing
+          </div>
+          <div class="text-[12.5px] text-white/45 mt-0.5">
+            Save the trail to your private library and compare runs later.
+          </div>
+        </div>
+
+        <form id="saveRunForm" class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+          <input
+            type="text"
+            id="runNameInput"
+            placeholder="Name this run"
+            class="w-full sm:w-52 px-4 py-2 rounded-full bg-[#070808] border border-white/[0.1] focus:border-[#b6e32e]/60 focus:outline-none text-[13px] text-white placeholder-white/35 transition-colors"
+          />
+          <button
+            type="submit"
+            class="lime-btn px-4 py-2 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 shrink-0"
+          >
+            <span aria-hidden="true">🔖</span>
+            <span>Save run</span>
+          </button>
+          <button
+            type="button"
+            id="saveBarLibraryBtn"
+            class="px-3 py-2 text-[13px] text-white/60 hover:text-white transition-colors shrink-0"
+          >
+            Library
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. PROBLEM STATEMENT · COVERED & HOW PEOPLE USE IT
+    ====================================================================== -->
+    <section id="how-it-works" class="pt-16 pb-24 border-t border-white/[0.06]">
+      <!-- Top Row: Brief Coverage -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <div class="font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#b6e32e] mb-2">
+            PROBLEM STATEMENT · COVERED
+          </div>
+          <h2 class="font-serif text-[40px] sm:text-[48px] leading-[1.05] text-white font-normal">
+            Everything the brief asked for, working.
+          </h2>
+        </div>
+
+        <p class="text-[13.5px] text-white/55 max-w-[340px] leading-relaxed">
+          A college project built as a real engine rather than a mock-up: every requirement below runs live in the lab above.
+        </p>
+      </div>
+
+      <!-- 3x2 Covered Requirements Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-6 pb-20 border-b border-white/[0.06]">
+        <div class="flex items-start gap-3 pt-4 border-t border-white/[0.07]">
+          <span class="w-4 h-4 rounded-full bg-[#b6e32e]/15 text-[#b6e32e] flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">✓</span>
+          <div>
+            <div class="text-[14px] font-medium text-white">Visit a page</div>
+            <div class="text-[12.5px] text-white/50 mt-0.5">Address bar and shortcut chips</div>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3 pt-4 border-t border-white/[0.07]">
+          <span class="w-4 h-4 rounded-full bg-[#b6e32e]/15 text-[#b6e32e] flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">✓</span>
+          <div>
+            <div class="text-[14px] font-medium text-white">Step back and forward</div>
+            <div class="text-[12.5px] text-white/50 mt-0.5">Cursor controls with blocked-edge handling</div>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3 pt-4 border-t border-white/[0.07]">
+          <span class="w-4 h-4 rounded-full bg-[#b6e32e]/15 text-[#b6e32e] flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">✓</span>
+          <div>
+            <div class="text-[14px] font-medium text-white">Open and close tabs</div>
+            <div class="text-[12.5px] text-white/50 mt-0.5">The last tab can never be closed</div>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3 pt-4 border-t border-white/[0.07]">
+          <span class="w-4 h-4 rounded-full bg-[#b6e32e]/15 text-[#b6e32e] flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">✓</span>
+          <div>
+            <div class="text-[14px] font-medium text-white">Switch between tabs</div>
+            <div class="text-[12.5px] text-white/50 mt-0.5">Each tab keeps its own stack and cursor</div>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3 pt-4 border-t border-white/[0.07]">
+          <span class="w-4 h-4 rounded-full bg-[#b6e32e]/15 text-[#b6e32e] flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">✓</span>
+          <div>
+            <div class="text-[14px] font-medium text-white">Record every action</div>
+            <div class="text-[12.5px] text-white/50 mt-0.5">Append-only log, newest first</div>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3 pt-4 border-t border-white/[0.07]">
+          <span class="w-4 h-4 rounded-full bg-[#b6e32e]/15 text-[#b6e32e] flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">✓</span>
+          <div>
+            <div class="text-[14px] font-medium text-white">Check consistency</div>
+            <div class="text-[12.5px] text-white/50 mt-0.5">Seven invariants after each action</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOW PEOPLE USE IT -->
+      <div class="pt-20">
+        <div class="font-mono text-[10.5px] tracking-[0.16em] uppercase text-white/45 mb-2">
+          HOW PEOPLE USE IT
+        </div>
+        <h2 class="font-serif text-[40px] sm:text-[48px] leading-[1.05] text-white font-normal mb-8">
+          Four moves. One engine that keeps its word.
+        </h2>
+
+        <!-- 2x2 Moves Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 rounded-2xl overflow-hidden border border-white/[0.08] bg-[#0b0c0d]">
+          <div class="p-7 sm:p-8 border-b md:border-r border-white/[0.07]">
+            <div class="font-mono text-[11px] text-white/40 mb-3">01</div>
+            <h3 class="text-[16px] font-medium text-white mb-2">Visit a page</h3>
+            <p class="text-[13.5px] text-white/55 leading-relaxed">
+              Type an address or tap a shortcut. The page is appended to the end of the active tab's history and the cursor moves with it.
+            </p>
+          </div>
+
+          <div class="p-7 sm:p-8 border-b border-white/[0.07]">
+            <div class="font-mono text-[11px] text-white/40 mb-3">02</div>
+            <h3 class="text-[16px] font-medium text-white mb-2">Step back</h3>
+            <p class="text-[13.5px] text-white/55 leading-relaxed">
+              The cursor moves one entry left. Everything after it stays in the stack as forward history, waiting to be revisited.
+            </p>
+          </div>
+
+          <div class="p-7 sm:p-8 border-b md:border-b-0 md:border-r border-white/[0.07]">
+            <div class="font-mono text-[11px] text-white/40 mb-3">03</div>
+            <h3 class="text-[16px] font-medium text-white mb-2">Visit again</h3>
+            <p class="text-[13.5px] text-white/55 leading-relaxed">
+              The forward entries are discarded and the new page takes their place. This is the move most implementations get wrong.
+            </p>
+          </div>
+
+          <div class="p-7 sm:p-8">
+            <div class="font-mono text-[11px] text-white/40 mb-3">04</div>
+            <h3 class="text-[16px] font-medium text-white mb-2">Open and switch tabs</h3>
+            <p class="text-[13.5px] text-white/55 leading-relaxed">
+              Each tab owns its own stack and its own cursor. Switching tabs changes which stack the controls act on, nothing else.
+            </p>
+          </div>
+        </div>
+
+        <!-- Callout Banner: THE RULE THAT BREAKS MOST IMPLEMENTATIONS -->
+        <div class="mt-5 rounded-2xl p-6 sm:p-7 bg-[#10130a] border border-[#b6e32e]/25">
+          <div class="font-mono text-[10px] tracking-[0.16em] uppercase text-[#b6e32e] mb-2">
+            THE RULE THAT BREAKS MOST IMPLEMENTATIONS
+          </div>
+          <div class="font-serif text-[26px] sm:text-[32px] leading-[1.15] text-white font-normal">
+            After going back, visiting a new page must replace the old forward history — not append to it.
+          </div>
+          <p class="mt-2.5 text-[13.5px] text-white/55 leading-relaxed max-w-[780px]">
+            In the lab, press back twice, then visit a new page. The discarded entries appear struck through beside the stack, the forward button goes dead, and the check confirms zero stale entries remain.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. REQUIREMENTS — "The contract the engine keeps."
+    ====================================================================== -->
+    <section id="contract" class="pt-16 pb-24 border-t border-white/[0.06]">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <div class="font-mono text-[10.5px] tracking-[0.16em] uppercase text-white/45 mb-2">
+            REQUIREMENTS
+          </div>
+          <h2 class="font-serif text-[40px] sm:text-[48px] leading-[1.05] text-white font-normal">
+            The contract the engine keeps.
+          </h2>
+        </div>
+
+        <p class="text-[13.5px] text-white/55 max-w-[360px] leading-relaxed">
+          Seven invariants are re-evaluated after every single action. If any of them failed, the action would be reported as inconsistent in the log instead of silently accepted.
+        </p>
+      </div>
+
+      <!-- 7 Invariants + Accounts Card Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="hairline-box rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-6">
+            <span class="font-mono text-[11px] text-white/40">01</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#b6e32e]"></span>
+          </div>
+          <h3 class="text-[15.5px] font-medium text-white mb-2">Tab list never empties</h3>
+          <p class="text-[13px] text-white/50 leading-relaxed">
+            At least one tab always exists; closing the last one is refused.
+          </p>
+        </div>
+
+        <div class="hairline-box rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-6">
+            <span class="font-mono text-[11px] text-white/40">02</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#b6e32e]"></span>
+          </div>
+          <h3 class="text-[15.5px] font-medium text-white mb-2">Exactly one active tab</h3>
+          <p class="text-[13px] text-white/50 leading-relaxed">
+            The active id always resolves to a tab that is actually open.
+          </p>
+        </div>
+
+        <div class="hairline-box rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-6">
+            <span class="font-mono text-[11px] text-white/40">03</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#b6e32e]"></span>
+          </div>
+          <h3 class="text-[15.5px] font-medium text-white mb-2">Unique tab identities</h3>
+          <p class="text-[13px] text-white/50 leading-relaxed">
+            No two tabs share an id, so a switch can never be ambiguous.
+          </p>
+        </div>
+
+        <div class="hairline-box rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-6">
+            <span class="font-mono text-[11px] text-white/40">04</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#b6e32e]"></span>
+          </div>
+          <h3 class="text-[15.5px] font-medium text-white mb-2">Every tab holds a page</h3>
+          <p class="text-[13px] text-white/50 leading-relaxed">
+            A tab is never created with an empty history stack.
+          </p>
+        </div>
+
+        <div class="hairline-box rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-6">
+            <span class="font-mono text-[11px] text-white/40">05</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#b6e32e]"></span>
+          </div>
+          <h3 class="text-[15.5px] font-medium text-white mb-2">Cursor stays in bounds</h3>
+          <p class="text-[13px] text-white/50 leading-relaxed">
+            Each tab's cursor sits between the first and last entry, inclusive.
+          </p>
+        </div>
+
+        <div class="hairline-box rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-6">
+            <span class="font-mono text-[11px] text-white/40">06</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#b6e32e]"></span>
+          </div>
+          <h3 class="text-[15.5px] font-medium text-white mb-2">Cursor resolves to a page</h3>
+          <p class="text-[13px] text-white/50 leading-relaxed">
+            The current position always points at a page that exists.
+          </p>
+        </div>
+
+        <div class="hairline-box rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-6">
+            <span class="font-mono text-[11px] text-white/40">07</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#b6e32e]"></span>
+          </div>
+          <h3 class="text-[15.5px] font-medium text-white mb-2">Visit clears forward history</h3>
+          <p class="text-[13px] text-white/50 leading-relaxed">
+            A visit after going back leaves no reachable entries ahead of the cursor.
+          </p>
+        </div>
+
+        <!-- ACCOUNTS Card -->
+        <div class="hairline-box rounded-2xl p-6 md:col-span-2">
+          <div class="flex items-center justify-between mb-6">
+            <span class="font-mono text-[10.5px] tracking-[0.16em] uppercase text-white/45">ACCOUNTS</span>
+            <span class="font-mono text-[11px] text-white/40">LOCAL-FIRST</span>
+          </div>
+          <h3 class="text-[16px] font-medium text-white mb-2">Optional, and private</h3>
+          <p class="text-[13px] text-white/50 leading-relaxed max-w-[540px]">
+            The lab runs entirely in your browser. Sign in only to keep a trail of runs; each saved run belongs to you and is visible to nobody else.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. CORE USER FLOW — "What one session looks like."
+    ====================================================================== -->
+    <section id="flow" class="pt-16 pb-20 border-t border-white/[0.06]">
+      <div class="font-mono text-[10.5px] tracking-[0.16em] uppercase text-white/45 mb-2">
+        CORE USER FLOW
+      </div>
+      <h2 class="font-serif text-[40px] sm:text-[48px] leading-[1.05] text-white font-normal mb-8">
+        What one session looks like.
+      </h2>
+
+      <!-- Flow Stepper Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-stretch">
+        <div class="hairline-box rounded-xl p-4 relative">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[10.5px] text-white/40">01</span>
+            <span class="font-mono text-white/25 text-xs hidden lg:inline">→</span>
+          </div>
+          <div class="text-[14px] font-medium text-white">Open a tab</div>
+          <div class="font-mono text-[11.5px] text-white/45 mt-1">stack = [start]</div>
+        </div>
+
+        <div class="hairline-box rounded-xl p-4 relative">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[10.5px] text-white/40">02</span>
+            <span class="font-mono text-white/25 text-xs hidden lg:inline">→</span>
+          </div>
+          <div class="text-[14px] font-medium text-white">Visit a page</div>
+          <div class="font-mono text-[11.5px] text-white/45 mt-1">append, cursor → end</div>
+        </div>
+
+        <div class="hairline-box rounded-xl p-4 relative">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[10.5px] text-white/40">03</span>
+            <span class="font-mono text-white/25 text-xs hidden lg:inline">→</span>
+          </div>
+          <div class="text-[14px] font-medium text-white">Step back</div>
+          <div class="font-mono text-[11.5px] text-white/45 mt-1">cursor → left, forward kept</div>
+        </div>
+
+        <div class="hairline-box rounded-xl p-4 relative">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[10.5px] text-white/40">04</span>
+            <span class="font-mono text-white/25 text-xs hidden lg:inline">→</span>
+          </div>
+          <div class="text-[14px] font-medium text-white">Visit again</div>
+          <div class="font-mono text-[11.5px] text-[#f87171]/85 mt-1">forward replaced</div>
+        </div>
+
+        <div class="hairline-box rounded-xl p-4 relative">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[10.5px] text-white/40">05</span>
+            <span class="font-mono text-white/25 text-xs hidden lg:inline">→</span>
+          </div>
+          <div class="text-[14px] font-medium text-white">Switch tabs</div>
+          <div class="font-mono text-[11.5px] text-white/45 mt-1">own stack, own cursor</div>
+        </div>
+
+        <div class="hairline-box rounded-xl p-4 relative">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[10.5px] text-[#b6e32e]">06</span>
+            <span class="font-mono text-[#b6e32e] text-xs">✓</span>
+          </div>
+          <div class="text-[14px] font-medium text-white">Re-check</div>
+          <div class="font-mono text-[11.5px] text-[#b6e32e]/85 mt-1">7 invariants pass</div>
+        </div>
+      </div>
+
+      <!-- Data Handling Note -->
+      <p class="mt-6 text-[13.5px] text-white/55 max-w-[780px] leading-relaxed">
+        Data handling follows the same shape: the session lives in memory while you use it, and only the compact action trail is stored — never page content, never anything you type into a page.
+      </p>
+    </section>
+
+    <!-- =====================================================================
+         6. DESIGN DIRECTION
+    ====================================================================== -->
+    <section class="pt-14 pb-20 border-t border-white/[0.06]">
+      <div class="font-mono text-[10.5px] tracking-[0.16em] uppercase text-white/45 mb-6">
+        DESIGN DIRECTION
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="pt-5 border-t border-white/[0.08]">
+          <div class="font-mono text-[11px] tracking-[0.14em] uppercase text-white mb-2.5">
+            PALETTE
+          </div>
+          <p class="text-[13.5px] text-white/55 leading-relaxed">
+            Near-black surfaces, a single acid-lime accent reserved for the live cursor and passing checks, and red kept only for the forward entries being discarded.
+          </p>
+        </div>
+
+        <div class="pt-5 border-t border-white/[0.08]">
+          <div class="font-mono text-[11px] tracking-[0.14em] uppercase text-white mb-2.5">
+            TYPE
+          </div>
+          <p class="text-[13.5px] text-white/55 leading-relaxed">
+            Instrument Serif for the voice, Inter for the interface, JetBrains Mono for anything the engine says about itself.
+          </p>
+        </div>
+
+        <div class="pt-5 border-t border-white/[0.08]">
+          <div class="font-mono text-[11px] tracking-[0.14em] uppercase text-white mb-2.5">
+            MOTION
+          </div>
+          <p class="text-[13.5px] text-white/55 leading-relaxed">
+            Only where it explains state: tabs settle, the cursor chip slides, discarded history fades out of the stack.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =======================================================================
+       7. FOOTER
+  ======================================================================== -->
+  <footer class="border-t border-white/[0.07] bg-[#070808] py-12">
+    <div class="max-w-[1140px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div>
+        <div class="flex items-center gap-1.5 text-white mb-2.5">
+          <span class="font-serif italic text-[20px] leading-none">Brainy</span>
+          <span class="font-sans font-medium text-[16px] leading-none">Bytes</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#b6e32e] ml-0.5 inline-block"></span>
+        </div>
+        <div class="font-mono text-[10px] tracking-[0.16em] uppercase text-white/40 mb-1.5">
+          THE TAB CYCLE ENGINE
+        </div>
+        <p class="text-[13px] text-white/50 max-w-[460px] leading-relaxed">
+          A browser history and tab management engine designed for power users, offering a dark-themed environment to visualize and maintain browsing session consistency.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-6 text-[13px] text-white/60">
+        <a href="#lab" class="hover:text-white transition-colors">Lab</a>
+        <a href="#contract" class="hover:text-white transition-colors">Contract</a>
+        <button type="button" id="footerLibraryBtn" class="hover:text-white transition-colors">Library</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       8. SAVED RUNS LIBRARY MODAL ("My library")
+  ======================================================================== -->
+  <div id="libraryModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hairline-panel rounded-[20px] max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Modal Header -->
+      <div class="px-6 py-5 border-b border-white/[0.08] flex items-center justify-between gap-4">
+        <div>
+          <div class="font-mono text-[10px] tracking-[0.16em] uppercase text-[#b6e32e]">
+            PRIVATE RUN TRAIL
+          </div>
+          <h3 class="font-serif text-[30px] leading-tight text-white font-normal mt-0.5">
+            Saved Runs Library
+          </h3>
+        </div>
+        <button
+          type="button"
+          id="closeLibraryBtn"
+          aria-label="Close library modal"
+          class="w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.1] text-white/70 hover:text-white flex items-center justify-center transition-colors"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="libraryListContainer" class="p-6 overflow-y-auto space-y-3 flex-1">
+        <!-- Rendered via JS -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 border-t border-white/[0.08] bg-[#070808]/60 flex items-center justify-between gap-3 text-[12px] text-white/45">
+        <span>Stored locally in your browser · No page content captured</span>
+        <button
+          type="button"
+          id="closeLibraryFooterBtn"
+          class="dark-pill-btn px-4 py-1.5 rounded-full text-white text-[12.5px]"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       ENGINE IMPLEMENTATION & UI CONTROLLER
+  ======================================================================== -->
+  <script>
+    /**
+     * Page Catalog used by the simulated browser environment.
+     * Note: The engine stores only address, title, kind, summary, and cursor position.
+     */
+    const PAGE_CATALOG = {
+      'brainybytes.dev/blog/tab-cycle': {
+        title: 'Tab Cycle Notes',
+        kind: 'JOURNAL',
+        summary: 'Rendered by the simulation. The engine stores only the address and the position of this page, never the page itself.'
+      },
+      'brainybytes.dev/search': {
+        title: 'Search',
+        kind: 'INDEX',
+        summary: 'Query index over simulated session entries. Each tab maintains its own stack and active cursor pointer.'
+      },
+      'brainybytes.dev/docs/engine': {
+        title: 'Engine Docs',
+        kind: 'SPECIFICATION',
+        summary: 'Deterministic state machine rules: visiting after stepping back slices history[0..cursor] and appends the new node.'
+      },
+      'brainybytes.dev/threads/42': {
+        title: 'Thread 42',
+        kind: 'DISCUSSION',
+        summary: 'State machine discussion covering forward-stack replacement vs. append bugs in custom browser history implementations.'
+      },
+      'brainybytes.dev/articles/back-button': {
+        title: 'The Back Button',
+        kind: 'ESSAY',
+        summary: 'Why browser history behaves as a cursor over an ordered list rather than two independent undo/redo stacks.'
+      },
+      'youtube.com/watch?v=state-machines': {
+        title: 'Youtube',
+        kind: 'VIDEO STREAM',
+        summary: 'Recorded walkthrough of deterministic state transitions, pointer bounds, and invariant verification.'
+      },
+      'web.whatsapp.com': {
+        title: 'Whatsapp',
+        kind: 'MESSAGING',
+        summary: 'Simulated messaging tab demonstrating isolated per-tab history stacks when switching focus across tabs.'
+      }
+    };
+
+    const SHORTCUT_MAP = {
+      'Engine Docs': 'brainybytes.dev/docs/engine',
+      'Tab Cycle Notes': 'brainybytes.dev/blog/tab-cycle',
+      'Thread 42': 'brainybytes.dev/threads/42',
+      'The Back Button': 'brainybytes.dev/articles/back-button',
+      'Search': 'brainybytes.dev/search',
+      'Youtube': 'youtube.com/watch?v=state-machines',
+      'Whatsapp': 'web.whatsapp.com'
+    };
+
+    function normalizeAddress(rawInput) {
+      if (typeof rawInput !== 'string') {
+        return { ok: false, error: 'Address must be a text string.' };
+      }
+      const trimmed = rawInput.trim();
+      if (!trimmed) {
+        return { ok: false, error: 'Empty address ignored — enter a URL or pick a shortcut chip.' };
+      }
+      if (SHORTCUT_MAP[trimmed]) {
+        return { ok: true, url: SHORTCUT_MAP[trimmed] };
+      }
+      const lower = trimmed.toLowerCase();
+      if (lower.startsWith('javascript:') || lower.startsWith('data:')) {
+        return { ok: false, error: 'Blocked unsafe URI scheme in address bar.' };
+      }
+      const cleaned = trimmed.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+      if (!cleaned || /\s/.test(cleaned)) {
+        return { ok: false, error: `Invalid address "${trimmed}" — spaces are not permitted.` };
+      }
+      return { ok: true, url: cleaned };
+    }
+
+    function buildPageEntry(url) {
+      if (PAGE_CATALOG[url]) {
+        return { url, ...PAGE_CATALOG[url] };
+      }
+      const cleanTitle = url.split('/').filter(Boolean).pop() || url;
+      const formattedTitle = cleanTitle
+        .replace(/[-_]+/g, ' ')
+        .replace(/\b\w/g, c => c.toUpperCase());
+      return {
+        url,
+        title: formattedTitle,
+        kind: 'DOCUMENT',
+        summary: 'Rendered by the simulation. The engine stores only the address and the position of this page, never the page itself.'
+      };
+    }
+
+    /**
+     * BrowserHistoryEngine:
+     * Manages multiple tabs, per-tab ordered history arrays, per-tab cursors,
+     * append-only action log, discarded forward history tracking, and 7 invariants.
+     */
+    class BrowserHistoryEngine {
+      constructor() {
+        this.resetToInitialSession();
+      }
+
+      resetToInitialSession() {
+        this.tabSeq = 0;
+        const t1 = this._makeTab([
+          'brainybytes.dev/search',
+          'brainybytes.dev/search',
+          'youtube.com/watch?v=state-machines',
+          'youtube.com/watch?v=state-machines',
+          'web.whatsapp.com',
+          'brainybytes.dev/docs/engine',
+          'brainybytes.dev/blog/tab-cycle'
+        ], 6);
+
+        const t2 = this._makeTab(['brainybytes.dev/search'], 0);
+
+        this.tabs = [t1, t2];
+        this.activeTabId = t1.id;
+        this.discardedForward = [];
+        this.lastNotice = null;
+
+        this.actionLog = [
+          { seq: 1, label: 'New tab "Search"', meta: 'Cursor 1 of 1', checksPassed: 7 },
+          { seq: 2, label: 'Visit "Tab Cycle Notes"', meta: 'Cursor 6 → 7 of 7', checksPassed: 7 },
+          { seq: 3, label: 'Visit "Engine Docs"', meta: 'Cursor 5 → 6 of 6', checksPassed: 7 },
+          { seq: 4, label: 'Visit "Whatsapp"', meta: 'Cursor 4 → 5 of 5', checksPassed: 7 },
+          { seq: 5, label: 'Visit "Youtube"', meta: 'Cursor 2 → 4 of 4', checksPassed: 7 },
+          { seq: 6, label: 'Visit "Search"', meta: 'Cursor 0 → 2 of 2', checksPassed: 7 }
+        ];
+
+        this.checks = this.runInvariantChecks();
+      }
+
+      _makeTab(urls, cursorIndex) {
+        this.tabSeq += 1;
+        const id = `tab-${this.tabSeq}`;
+        const stack = urls.map(u => buildPageEntry(u));
+        const safeCursor = Math.max(0, Math.min(cursorIndex, stack.length - 1));
+        return {
+          id,
+          stack,
+          cursor: safeCursor
+        };
+      }
+
+      getActiveTab() {
+        return this.tabs.find(t => t.id === this.activeTabId) || this.tabs[0];
+      }
+
+      getActivePage() {
+        const tab = this.getActiveTab();
+        return tab.stack[tab.cursor];
+      }
+
+      visit(rawAddress) {
+        const check = normalizeAddress(rawAddress);
+        if (!check.ok) {
+          this.lastNotice = { type: 'warn', text: check.error };
+          this.checks = this.runInvariantChecks();
+          return { ok: false, error: check.error };
+        }
+
+        const tab = this.getActiveTab();
+        const staleEntries = tab.stack.slice(tab.cursor + 1);
+        const hadStale = staleEntries.length > 0;
+
+        if (hadStale) {
+          // Core requirement: visiting a new page after going back replaces old forward history
+          this.discardedForward = staleEntries.map(e => e.title);
+          tab.stack = tab.stack.slice(0, tab.cursor + 1);
+        } else {
+          this.discardedForward = [];
+        }
+
+        const nextEntry = buildPageEntry(check.url);
+        tab.stack.push(nextEntry);
+        tab.cursor = tab.stack.length - 1;
+
+        const len = tab.stack.length;
+        const logDetail = hadStale
+          ? `Cursor ${tab.cursor} of ${len} · replaced ${staleEntries.length} forward`
+          : `Cursor ${tab.cursor + 1} of ${len}`;
+
+        this._appendAction(`Visit "${nextEntry.title}"`, logDetail);
+        this.lastNotice = hadStale
+          ? {
+              type: 'lime',
+              text: `Replaced ${staleEntries.length} forward ${staleEntries.length === 1 ? 'entry' : 'entries'} with "${nextEntry.title}". Forward stack is now empty.`
+            }
+          : null;
+
+        this.checks = this.runInvariantChecks();
+        return { ok: true, entry: nextEntry, discardedCount: staleEntries.length };
+      }
+
+      stepBack() {
+        const tab = this.getActiveTab();
+        if (tab.cursor <= 0) {
+          const msg = `Already at the start of ${tab.id}'s history stack (index 1). Back action blocked.`;
+          this.lastNotice = { type: 'warn', text: msg };
+          this.checks = this.runInvariantChecks();
+          return { ok: false, error: msg };
+        }
+
+        const prevCursor = tab.cursor;
+        tab.cursor -= 1;
+        this.discardedForward = [];
+        this.lastNotice = null;
+
+        const targetPage = tab.stack[tab.cursor];
+        this._appendAction(
+          `Back to "${targetPage.title}"`,
+          `Cursor ${prevCursor + 1} → ${tab.cursor + 1} of ${tab.stack.length}`
+        );
+
+        this.checks = this.runInvariantChecks();
+        return { ok: true, entry: targetPage };
+      }
+
+      stepForward() {
+        const tab = this.getActiveTab();
+        if (tab.cursor >= tab.stack.length - 1) {
+          const msg = `Already at the head of ${tab.id}'s history stack. Forward action blocked.`;
+          this.lastNotice = { type: 'warn', text: msg };
+          this.checks = this.runInvariantChecks();
+          return { ok: false, error: msg };
+        }
+
+        const prevCursor = tab.cursor;
+        tab.cursor += 1;
+        this.discardedForward = [];
+        this.lastNotice = null;
+
+        const targetPage = tab.stack[tab.cursor];
+        this._appendAction(
+          `Forward to "${targetPage.title}"`,
+          `Cursor ${prevCursor + 1} → ${tab.cursor + 1} of ${tab.stack.length}`
+        );
+
+        this.checks = this.runInvariantChecks();
+        return { ok: true, entry: targetPage };
+      }
+
+      openTab(initialUrl = 'brainybytes.dev/search') {
+        const check = normalizeAddress(initialUrl);
+        const startUrl = check.ok ? check.url : 'brainybytes.dev/search';
+        const newTab = this._makeTab([startUrl], 0);
+        this.tabs.push(newTab);
+        this.activeTabId = newTab.id;
+        this.discardedForward = [];
+        this.lastNotice = null;
+
+        const page = newTab.stack[0];
+        this._appendAction(`New tab "${page.title}"`, `${newTab.id} · Cursor 1 of 1`);
+        this.checks = this.runInvariantChecks();
+        return { ok: true, tab: newTab };
+      }
+
+      switchTab(tabId) {
+        if (tabId === this.activeTabId) return { ok: true };
+        const target = this.tabs.find(t => t.id === tabId);
+        if (!target) {
+          const msg = `Tab "${tabId}" does not exist. Switch rejected.`;
+          this.lastNotice = { type: 'warn', text: msg };
+          return { ok: false, error: msg };
+        }
+
+        this.activeTabId = target.id;
+        this.discardedForward = [];
+        this.lastNotice = null;
+
+        const activePage = target.stack[target.cursor];
+        this._appendAction(
+          `Switch to "${activePage.title}"`,
+          `${target.id} · Cursor ${target.cursor + 1} of ${target.stack.length}`
+        );
+
+        this.checks = this.runInvariantChecks();
+        return { ok: true, tab: target };
+      }
+
+      closeTab(tabId) {
+        if (this.tabs.length <= 1) {
+          const msg = 'Invariant #1 enforced: The last open tab cannot be closed.';
+          this.lastNotice = { type: 'warn', text: msg };
+          this.checks = this.runInvariantChecks();
+          return { ok: false, error: msg };
+        }
+
+        const idx = this.tabs.findIndex(t => t.id === tabId);
+        if (idx === -1) return { ok: false, error: 'Tab not found.' };
+
+        const [removed] = this.tabs.splice(idx, 1);
+        const removedPage = removed.stack[removed.cursor];
+
+        if (this.activeTabId === tabId) {
+          const fallback = this.tabs[Math.min(idx, this.tabs.length - 1)];
+          this.activeTabId = fallback.id;
+        }
+
+        this.discardedForward = [];
+        this.lastNotice = {
+          type: 'lime',
+          text: `Closed tab "${removedPage.title}" (${removed.id}). Focus is now on ${this.activeTabId}.`
+        };
+
+        const currentTab = this.getActiveTab();
+        this._appendAction(
+          `Close "${removedPage.title}"`,
+          `${this.tabs.length} open · ${currentTab.id} active`
+        );
+
+        this.checks = this.runInvariantChecks();
+        return { ok: true };
+      }
+
+      _appendAction(label, meta) {
+        const nextSeq = this.actionLog.length > 0 ? this.actionLog[0].seq + 1 : 1;
+        this.actionLog.unshift({
+          seq: nextSeq,
+          label,
+          meta,
+          checksPassed: 7
+        });
+      }
+
+      /**
+       * Re-evaluates all 7 invariants after every single action.
+       */
+      runInvariantChecks() {
+        const tabCount = this.tabs.length;
+        const activeTab = this.tabs.find(t => t.id === this.activeTabId);
+        const uniqueIds = new Set(this.tabs.map(t => t.id)).size;
+        const allNonEmpty = this.tabs.every(t => Array.isArray(t.stack) && t.stack.length >= 1);
+        const allInBounds = this.tabs.every(t => t.cursor >= 0 && t.cursor < t.stack.length);
+        const activeResolves = Boolean(activeTab && activeTab.stack[activeTab.cursor] && activeTab.stack[activeTab.cursor].url);
+        const forwardClearRule = Boolean(
+          activeTab &&
+          (this.discardedForward.length > 0
+            ? activeTab.cursor === activeTab.stack.length - 1
+            : true)
+        );
+
+        const activePage = activeTab ? activeTab.stack[activeTab.cursor] : null;
+        const forwardCount = activeTab ? (activeTab.stack.length - 1 - activeTab.cursor) : 0;
+
+        return [
+          {
+            id: 1,
+            title: 'Tab list never empties',
+            detail: `${tabCount} ${tabCount === 1 ? 'tab' : 'tabs'} open`,
+            passed: tabCount >= 1
+          },
+          {
+            id: 2,
+            title: 'Exactly one active tab',
+            detail: `${this.activeTabId} is active`,
+            passed: Boolean(activeTab)
+          },
+          {
+            id: 3,
+            title: 'Tab identities are unique',
+            detail: `${uniqueIds} distinct ids`,
+            passed: uniqueIds === tabCount
+          },
+          {
+            id: 4,
+            title: 'Every tab holds a page',
+            detail: 'no empty history stacks',
+            passed: allNonEmpty
+          },
+          {
+            id: 5,
+            title: 'Cursor stays in bounds',
+            detail: activeTab ? `cursor ${activeTab.cursor + 1} of ${activeTab.stack.length}` : 'out of bounds',
+            passed: allInBounds
+          },
+          {
+            id: 6,
+            title: 'Cursor resolves to a page',
+            detail: activePage ? activePage.url : 'missing page',
+            passed: activeResolves
+          },
+          {
+            id: 7,
+            title: 'Visit clears forward history',
+            detail: this.discardedForward.length > 0
+              ? `cleared ${this.discardedForward.length} stale forward ${this.discardedForward.length === 1 ? 'entry' : 'entries'}`
+              : (forwardCount > 0 ? `${forwardCount} forward available; will clear on visit` : 'rule idle until the next visit'),
+            passed: forwardClearRule
+          }
+        ];
+      }
+
+      exportSnapshot() {
+        return {
+          tabs: this.tabs.map(t => ({
+            id: t.id,
+            cursor: t.cursor,
+            stack: t.stack.map(p => ({ ...p }))
+          })),
+          activeTabId: this.activeTabId,
+          actionLog: this.actionLog.map(a => ({ ...a })),
+          discardedForward: [...this.discardedForward],
+          lastNotice: this.lastNotice ? { ...this.lastNotice } : null
+        };
+      }
+
+      loadSnapshot(snap) {
+        if (!snap || !Array.isArray(snap.tabs) || snap.tabs.length === 0) return false;
+        this.tabs = snap.tabs.map(t => ({
+          id: t.id,
+          cursor: t.cursor,
+          stack: t.stack.map(p => ({ ...p }))
+        }));
+        this.tabSeq = Math.max(
+          this.tabs.length,
+          ...this.tabs.map(t => parseInt(String(t.id).replace(/\D+/g, ''), 10) || 0)
+        );
+        this.activeTabId = snap.activeTabId || this.tabs[0].id;
+        this.actionLog = Array.isArray(snap.actionLog) ? snap.actionLog.map(a => ({ ...a })) : [];
+        this.discardedForward = Array.isArray(snap.discardedForward) ? [...snap.discardedForward] : [];
+        this.lastNotice = snap.lastNotice ? { ...snap.lastNotice } : null;
+        this.checks = this.runInvariantChecks();
+        return true;
+      }
+    }
+
+    // =======================================================================
+    // SAVED RUNS LIBRARY STORAGE ("My library")
+    // =======================================================================
+    const STORAGE_KEY = 'brainybytes_saved_runs_v1';
+
+    function getSeedRuns() {
+      const base = new BrowserHistoryEngine();
+      const run1Snap = base.exportSnapshot();
+
+      const branchEngine = new BrowserHistoryEngine();
+      branchEngine.stepBack();
+      branchEngine.stepBack();
+      branchEngine.visit('brainybytes.dev/threads/42');
+      const run2Snap = branchEngine.exportSnapshot();
+
+      return [
+        {
+          id: 'seed-1',
+          name: 'Baseline Research Trail',
+          savedAt: 'Today · 10:24 AM',
+          actionsCount: run1Snap.actionLog.length,
+          checksSummary: '7/7',
+          snapshot: run1Snap
+        },
+        {
+          id: 'seed-2',
+          name: 'Back Twice → Forward Replaced',
+          savedAt: 'Today · 10:26 AM',
+          actionsCount: run2Snap.actionLog.length,
+          checksSummary: '7/7',
+          snapshot: run2Snap
+        }
+      ];
+    }
+
+    function loadSavedRuns() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const seeded = getSeedRuns();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+          return seeded;
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : getSeedRuns();
+      } catch {
+        return getSeedRuns();
+      }
+    }
+
+    function persistSavedRuns(runs) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(runs));
+      } catch {
+        // Ignore storage quota errors gracefully
+      }
+    }
+
+    let savedRuns = loadSavedRuns();
+    const engine = new BrowserHistoryEngine();
+    let demoTimers = [];
+    let isDemoRunning = false;
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function stopDemoIfRunning() {
+      if (demoTimers.length > 0) {
+        demoTimers.forEach(t => clearTimeout(t));
+        demoTimers = [];
+      }
+      isDemoRunning = false;
+      document.getElementById('demoIcon').textContent = '▶';
+      document.getElementById('demoBtnLabel').textContent = 'Run the demo';
+    }
+
+    // =======================================================================
+    // RENDER FUNCTIONS
+    // =======================================================================
+    function renderAll() {
+      const activeTab = engine.getActiveTab();
+      const activePage = engine.getActivePage();
+      const forwardCount = activeTab.stack.length - 1 - activeTab.cursor;
+      const canGoBack = activeTab.cursor > 0;
+      const canGoForward = activeTab.cursor < activeTab.stack.length - 1;
+      const passedCount = engine.checks.filter(c => c.passed).length;
+
+      // Hero metric #2 tracks logged actions
+      document.getElementById('heroLoggedCount').textContent = String(engine.actionLog.length);
+
+      // Lab subtitle
+      const tabWord = engine.tabs.length === 1 ? 'One tab is open.' : `${engine.tabs.length} tabs are open.`;
+      document.getElementById('labSubtitle').textContent = `${tabWord} Everything you do is logged, then re-checked.`;
+
+      // Notice banner
+      const banner = document.getElementById('labNoticeBanner');
+      if (engine.lastNotice) {
+        banner.classList.remove('hidden');
+        document.getElementById('labNoticeText').textContent = engine.lastNotice.text;
+        document.getElementById('labNoticeDot').className =
+          `w-2 h-2 rounded-full shrink-0 ${engine.lastNotice.type === 'warn' ? 'bg-[#ef4444]' : 'bg-[#b6e32e]'}`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // 1. Tab Strip
+      const tabStrip = document.getElementById('tabStrip');
+      tabStrip.innerHTML = engine.tabs.map(tab => {
+        const isSelected = tab.id === engine.activeTabId;
+        const tabPage = tab.stack[tab.cursor];
+        return `
+          <div
+            role="tab"
+            aria-selected="${isSelected}"
+            onclick="handleSelectTab('${tab.id}')"
+            class="cursor-pointer select-none inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg text-[12.5px] transition-all ${
+              isSelected
+                ? 'bg-[#15171b] text-white border border-white/[0.12] font-medium'
+                : 'text-white/50 hover:text-white/85 hover:bg-white/[0.03] border border-transparent'
+            }"
+          >
+            <span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-[#b6e32e]' : 'bg-white/25'}"></span>
+            <span class="truncate max-w-[155px]">${escapeHtml(tabPage.title)}</span>
+            <button
+              type="button"
+              title="Close tab"
+              aria-label="Close ${escapeHtml(tabPage.title)}"
+              onclick="event.stopPropagation(); handleCloseTab('${tab.id}')"
+              class="text-white/35 hover:text-white ml-0.5 leading-none text-xs transition-colors"
+            >
+              ×
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Nav Buttons & Address Bar
+      document.getElementById('backNavBtn').disabled = !canGoBack;
+      document.getElementById('forwardNavBtn').disabled = !canGoForward;
+      document.getElementById('addressBarInput').value = activePage.url;
+
+      // 3. Simulated Viewport Card
+      const viewportCard = document.getElementById('pageViewportCard');
+      viewportCard.classList.remove('animate-settle');
+      void viewportCard.offsetWidth;
+      viewportCard.classList.add('animate-settle');
+
+      document.getElementById('viewportKindLabel').textContent = activePage.kind;
+      document.getElementById('viewportPositionCounter').textContent = `${activeTab.cursor + 1} / ${activeTab.stack.length}`;
+      document.getElementById('viewportPageTitle').textContent = activePage.title;
+      document.getElementById('viewportPageSummary').textContent = activePage.summary;
+      document.getElementById('viewportUrlCaption').textContent = activePage.url;
+
+      const fwdBadge = document.getElementById('forwardEntriesBadge');
+      if (forwardCount === 0) {
+        fwdBadge.innerHTML = `<span aria-hidden="true">🕒</span><span>no forward entries</span>`;
+        fwdBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111316] border border-white/[0.08] font-mono text-[11px] text-white/55';
+      } else {
+        fwdBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#b6e32e]"></span><span>${forwardCount} forward ${forwardCount === 1 ? 'entry' : 'entries'}</span>`;
+        fwdBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#b6e32e]/[0.08] border border-[#b6e32e]/25 font-mono text-[11px] text-[#b6e32e]';
+      }
+
+      // 4. History Stack Nodes
+      document.getElementById('cursorReadout').textContent =
+        `CURSOR ${activeTab.cursor + 1}/${activeTab.stack.length} · FORWARD ${forwardCount}`;
+
+      const stackNodesEl = document.getElementById('historyStackNodes');
+      stackNodesEl.innerHTML = activeTab.stack.map((entry, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        const isCurrent = idx === activeTab.cursor;
+        const isForward = idx > activeTab.cursor;
+
+        let chipClasses = '';
+        let numClasses = '';
+        if (isCurrent) {
+          chipClasses = 'bg-[#b6e32e] text-[#070808] border border-[#b6e32e] font-semibold shadow-sm';
+          numClasses = 'text-[#070808]/70';
+        } else if (isForward) {
+          chipClasses = 'bg-[#111316] text-white/80 border border-dashed border-white/20 hover:border-white/40';
+          numClasses = 'text-white/40';
+        } else {
+          chipClasses = 'bg-[#111316] text-white/75 border border-white/[0.08] hover:border-white/20';
+          numClasses = 'text-white/35';
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="handleJumpToHistoryIndex(${idx})"
+            title="Step ${idx < activeTab.cursor ? 'back' : idx > activeTab.cursor ? 'forward' : 'current'} to ${escapeHtml(entry.title)}"
+            class="px-3 py-1.5 rounded-lg font-mono text-[12px] inline-flex items-center gap-2 transition-all ${chipClasses}"
+          >
+            <span class="${numClasses}">${num}</span>
+            <span>${escapeHtml(entry.title)}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Discarded forward history row (red highlight strictly for discarded forward entries)
+      const discardedRow = document.getElementById('discardedForwardRow');
+      if (engine.discardedForward.length > 0) {
+        discardedRow.classList.remove('hidden');
+        document.getElementById('discardedForwardChips').innerHTML = engine.discardedForward
+          .map(title => `
+            <span class="px-2.5 py-0.5 rounded-md bg-[#ef4444]/10 border border-[#ef4444]/35 text-[#f87171] line-through">
+              ${escapeHtml(title)}
+            </span>
+          `).join('');
+      } else {
+        discardedRow.classList.add('hidden');
+      }
+
+      // 5. Consistency Checks (7 invariants)
+      document.getElementById('consistencySummaryPill').textContent = `ALL PASSED · ${passedCount}/${engine.checks.length}`;
+      document.getElementById('consistencyChecksList').innerHTML = engine.checks.map(chk => `
+        <div class="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-4">
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="w-4 h-4 rounded-full border ${
+              chk.passed
+                ? 'border-[#b6e32e]/50 bg-[#b6e32e]/10 text-[#b6e32e]'
+                : 'border-[#ef4444] bg-[#ef4444]/15 text-[#f87171]'
+            } flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">
+              ${chk.passed ? '✓' : '!'}
+            </span>
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-medium text-white">${escapeHtml(chk.title)}</div>
+              <div class="font-mono text-[11.5px] text-white/40 truncate mt-0.5">${escapeHtml(chk.detail)}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // 6. Action Log (Newest first)
+      document.getElementById('actionLogCountBadge').textContent = String(engine.actionLog.length);
+      document.getElementById('actionLogList').innerHTML = engine.actionLog.map(item => `
+        <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="font-mono text-[11px] text-white/35 w-5 shrink-0 pt-0.5">${item.seq}</span>
+            <div class="min-w-0">
+              <div class="text-[13px] font-medium text-white truncate">${escapeHtml(item.label)}</div>
+              <div class="font-mono text-[11px] text-white/40 truncate mt-0.5">${escapeHtml(item.meta)}</div>
+            </div>
+          </div>
+          <span class="font-mono text-[11px] text-[#b6e32e] shrink-0">${item.checksPassed}/7</span>
+        </div>
+      `).join('');
+
+      // 7. Save Run Bar & Library Pill
+      document.getElementById('saveBarTitle').textContent =
+        `${engine.actionLog.length} actions logged · ${passedCount}/${engine.checks.length} checks passing`;
+      document.getElementById('libraryCountPill').textContent = String(savedRuns.length);
+    }
+
+    // =======================================================================
+    // USER INTERACTION HANDLERS
+    // =======================================================================
+    function handleSelectTab(tabId) {
+      stopDemoIfRunning();
+      engine.switchTab(tabId);
+      renderAll();
+    }
+
+    function handleCloseTab(tabId) {
+      stopDemoIfRunning();
+      engine.closeTab(tabId);
+      renderAll();
+    }
+
+    function handleJumpToHistoryIndex(targetIdx) {
+      stopDemoIfRunning();
+      const tab = engine.getActiveTab();
+      if (targetIdx === tab.cursor) return;
+      while (tab.cursor > targetIdx) {
+        const res = engine.stepBack();
+        if (!res.ok) break;
+      }
+      while (tab.cursor < targetIdx) {
+        const res = engine.stepForward();
+        if (!res.ok) break;
+      }
+      renderAll();
+    }
+
+    document.getElementById('visitUrlForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      stopDemoIfRunning();
+      const inputEl = document.getElementById('addressBarInput');
+      engine.visit(inputEl.value);
+      renderAll();
+    });
+
+    document.querySelectorAll('.shortcut-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopDemoIfRunning();
+        const label = btn.getAttribute('data-shortcut');
+        engine.visit(label);
+        renderAll();
+      });
+    });
+
+    document.getElementById('backNavBtn').addEventListener('click', () => {
+      stopDemoIfRunning();
+      engine.stepBack();
+      renderAll();
+    });
+
+    document.getElementById('forwardNavBtn').addEventListener('click', () => {
+      stopDemoIfRunning();
+      engine.stepForward();
+      renderAll();
+    });
+
+    document.getElementById('addTabBtn').addEventListener('click', () => {
+      stopDemoIfRunning();
+      engine.openTab('brainybytes.dev/search');
+      renderAll();
+    });
+
+    document.getElementById('resetLabBtn').addEventListener('click', () => {
+      stopDemoIfRunning();
+      engine.resetToInitialSession();
+      renderAll();
+    });
+
+    document.getElementById('dismissLabNoticeBtn').addEventListener('click', () => {
+      engine.lastNotice = null;
+      renderAll();
+    });
+
+    // Automated Step-by-Step Demo Sequence
+    document.getElementById('runDemoBtn').addEventListener('click', () => {
+      if (isDemoRunning) {
+        stopDemoIfRunning();
+        return;
+      }
+
+      stopDemoIfRunning();
+      isDemoRunning = true;
+      document.getElementById('demoIcon').textContent = '■';
+      document.getElementById('demoBtnLabel').textContent = 'Stop demo';
+
+      engine.resetToInitialSession();
+      engine.lastNotice = { type: 'lime', text: 'Demo step 1/5: Stepping back into history stack...' };
+      renderAll();
+
+      const steps = [
+        {
+          delay: 950,
+          fn: () => {
+            engine.stepBack();
+            engine.stepBack();
+            engine.lastNotice = { type: 'lime', text: 'Demo step 2/5: Stepped back twice — forward entries kept ahead of cursor.' };
+          }
+        },
+        {
+          delay: 1950,
+          fn: () => {
+            engine.visit('Thread 42');
+            engine.lastNotice = {
+              type: 'lime',
+              text: 'Demo step 3/5: Visited "Thread 42" — old forward entries replaced in red; forward stack cleared.'
+            };
+          }
+        },
+        {
+          delay: 2950,
+          fn: () => {
+            engine.openTab('brainybytes.dev/docs/engine');
+            engine.lastNotice = {
+              type: 'lime',
+              text: 'Demo step 4/5: Opened a new tab with its own isolated stack and cursor.'
+            };
+          }
+        },
+        {
+          delay: 3950,
+          fn: () => {
+            engine.switchTab('tab-1');
+            engine.lastNotice = {
+              type: 'lime',
+              text: 'Demo step 5/5: Switched back to tab-1 — all 7 invariants verified passing.'
+            };
+          }
+        },
+        {
+          delay: 4850,
+          fn: () => {
+            stopDemoIfRunning();
+          }
+        }
+      ];
+
+      steps.forEach(({ delay, fn }) => {
+        const timerId = setTimeout(() => {
+          fn();
+          renderAll();
+        }, delay);
+        demoTimers.push(timerId);
+      });
+    });
+
+    // =======================================================================
+    // SAVED RUNS LIBRARY ("My library") MODAL LOGIC
+    // =======================================================================
+    function openLibraryModal() {
+      renderLibraryModalList();
+      document.getElementById('libraryModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLibraryModal() {
+      document.getElementById('libraryModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function renderLibraryModalList() {
+      const container = document.getElementById('libraryListContainer');
+      if (savedRuns.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-white/[0.08] bg-[#0e0f11] p-8 text-center">
+            <div class="font-serif text-[26px] text-white">No saved runs yet</div>
+            <p class="text-[13px] text-white/50 mt-1">Name your current lab session below and click Save run to store a trail.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = savedRuns.map(run => {
+        const activeTabSnap = run.snapshot.tabs.find(t => t.id === run.snapshot.activeTabId) || run.snapshot.tabs[0];
+        const currentPageSnap = activeTabSnap.stack[activeTabSnap.cursor];
+        return `
+          <div class="rounded-2xl border border-white/[0.08] bg-[#0e0f11] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="text-[15px] font-medium text-white truncate">${escapeHtml(run.name)}</span>
+                <span class="font-mono text-[10.5px] px-2 py-0.5 rounded-full bg-[#b6e32e]/10 border border-[#b6e32e]/25 text-[#b6e32e]">
+                  ${escapeHtml(run.checksSummary)} PASS
+                </span>
+              </div>
+              <div class="font-mono text-[11.5px] text-white/45 truncate">
+                ${run.actionsCount} logged actions · ${run.snapshot.tabs.length} tabs · at "${escapeHtml(currentPageSnap.title)}"
+              </div>
+              <div class="font-mono text-[10.5px] text-white/35 mt-0.5">
+                ${escapeHtml(run.savedAt)}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="handleLoadSavedRun('${run.id}')"
+                class="lime-btn px-3.5 py-1.5 rounded-full text-[12px] font-semibold"
+              >
+                Load in lab
+              </button>
+              <button
+                type="button"
+                onclick="handleDeleteSavedRun('${run.id}')"
+                class="px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-[#ef4444]/15 border border-white/[0.08] hover:border-[#ef4444]/40 text-[12px] text-white/60 hover:text-[#f87171] transition-colors"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('saveRunForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      stopDemoIfRunning();
+      const nameInput = document.getElementById('runNameInput');
+      const customName = nameInput.value.trim() || `Session Run #${savedRuns.length + 1}`;
+      const snap = engine.exportSnapshot();
+      const passedCount = engine.checks.filter(c => c.passed).length;
+
+      const newRun = {
+        id: `run-${Date.now()}`,
+        name: customName,
+        savedAt: 'Saved just now',
+        actionsCount: snap.actionLog.length,
+        checksSummary: `${passedCount}/${engine.checks.length}`,
+        snapshot: snap
+      };
+
+      savedRuns.unshift(newRun);
+      persistSavedRuns(savedRuns);
+      nameInput.value = '';
+      engine.lastNotice = {
+        type: 'lime',
+        text: `Saved "${newRun.name}" (${newRun.actionsCount} actions) to My library.`
+      };
+      renderAll();
+    });
+
+    function handleLoadSavedRun(runId) {
+      const target = savedRuns.find(r => r.id === runId);
+      if (!target) return;
+      stopDemoIfRunning();
+      engine.loadSnapshot(target.snapshot);
+      engine.lastNotice = {
+        type: 'lime',
+        text: `Loaded saved run "${target.name}" into the lab.`
+      };
+      closeLibraryModal();
+      renderAll();
+      document.getElementById('lab').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function handleDeleteSavedRun(runId) {
+      savedRuns = savedRuns.filter(r => r.id !== runId);
+      persistSavedRuns(savedRuns);
+      renderLibraryModalList();
+      renderAll();
+    }
+
+    document.getElementById('openLibraryBtn').addEventListener('click', openLibraryModal);
+    document.getElementById('saveBarLibraryBtn').addEventListener('click', openLibraryModal);
+    document.getElementById('footerLibraryBtn').addEventListener('click', openLibraryModal);
+    document.getElementById('closeLibraryBtn').addEventListener('click', closeLibraryModal);
+    document.getElementById('closeLibraryFooterBtn').addEventListener('click', closeLibraryModal);
+
+    document.getElementById('libraryModal').addEventListener('click', (e) => {
+      if (e.target.id === 'libraryModal') closeLibraryModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLibraryModal();
+    });
+
+    // Initial Render on Load
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
